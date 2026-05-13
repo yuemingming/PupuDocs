@@ -18,3 +18,18 @@
 
 - 决策：创建 `notes/rules.md`、`notes/decisions.md`、`notes/conversation-log.md`。
 - 原因：规则、决策和过程上下文具有不同用途，拆分后更容易维护和读取。
+
+### 使用 `docs/temp/` 作为每日随记区
+
+- 决策：创建 `docs/temp/`，并按日期维护每日随记文件，例如 `docs/temp/2026-5-13.md`。
+- 原因：用户希望同一天不同时间讨论的零散内容都放在同一个日期文件中，之后再从中提炼规则和决策。
+
+### 创建 PupuDocs 随记技能
+
+- 决策：创建本地 Codex skill `pupu-daily-notes`，用于维护 PupuDocs 的每日随记、规则和决策记录流程。
+- 原因：相比通用插件，专属 skill 更贴合用户的 Git 仓库式随记方式，也能在未来对话中更稳定地触发这套流程。
+
+### 同步随记技能到仓库
+
+- 决策：在 `PupuDocs/.codex/skills/pupu-daily-notes/` 保存 `pupu-daily-notes` skill 的仓库副本。
+- 原因：本地 `.codex/skills` 中的 skill 方便 Codex 自动发现，但不随仓库版本管理；仓库副本便于迁移、审阅和同步。

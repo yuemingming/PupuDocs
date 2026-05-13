@@ -27,3 +27,21 @@
 - 触发场景：用户希望进行探索性讨论并让内容被长期记录。
 - 规则内容：优先在 `PupuDocs` 仓库工作区中进行；如果在其他仓库对话，需要用户明确指定把内容记录到 `PupuDocs`。
 - 原因：Codex 能稳定读取和更新的是当前本地工作区中的文件。
+
+### 每日随记规则
+
+- 触发场景：用户在一天中的不同时间进行多次探索性讨论。
+- 规则内容：先把随记追加到 `docs/temp/YYYY-M-D.md`，同一天的多次讨论放在同一个文件中；稳定规则再提炼到 `notes/rules.md`，重要决策再提炼到 `notes/decisions.md`。
+- 原因：用户希望日常讨论有低摩擦记录入口，同时保持长期规则库整洁。
+
+### PupuDocs 随记技能使用规则
+
+- 触发场景：用户要求记录探索讨论、写随记、沉淀规则、保存偏好、保存决策，或明确提到 PupuDocs 记录流程。
+- 规则内容：优先使用本地 Codex skill `pupu-daily-notes` 的工作流，先追加当天 `docs/temp/YYYY-M-D.md`，再按稳定程度提炼到规则或决策文件。
+- 原因：专属 skill 可以让未来对话更稳定地复用 PupuDocs 的记录结构和判断标准。
+
+### PupuDocs 随记技能同步规则
+
+- 触发场景：修改、优化或迁移 `pupu-daily-notes` skill。
+- 规则内容：保持本地可执行副本 `C:\Users\Administrator\.codex\skills\pupu-daily-notes\` 和仓库副本 `.codex/skills/pupu-daily-notes/` 同步。
+- 原因：本地副本用于 Codex 自动发现，仓库副本用于版本管理、迁移和审阅；两者不应长期漂移。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pupu Daily Notes"
+  short_description: "Record exploration notes in PupuDocs"
+  default_prompt: "Record this exploration discussion in the PupuDocs daily note and promote any stable rules or decisions."
