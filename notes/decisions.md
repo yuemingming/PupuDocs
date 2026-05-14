@@ -33,3 +33,10 @@
 
 - 决策：在 `PupuDocs/.codex/skills/pupu-daily-notes/` 保存 `pupu-daily-notes` skill 的仓库副本。
 - 原因：本地 `.codex/skills` 中的 skill 方便 Codex 自动发现，但不随仓库版本管理；仓库副本便于迁移、审阅和同步。
+
+## 2026-05-14
+
+### 技术学习材料目录结构
+
+- 决策：未来技术学习材料按 `docs/learning/<topic>/` 分类保存，例如 React 学习材料放在 `docs/learning/react/`。
+- 原因：按主题拆分能让学习材料和每日随记分开，便于长期查找、扩展和复用。
