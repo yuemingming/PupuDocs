@@ -537,3 +537,168 @@ function ComposerSubmit({ children }: { children: React.ReactNode }) {
 ## 9. 一句话总结
 
 复合组件的目标不是“多用 Context”，而是让复杂组件从“内部隐藏分支”变成“外部显式组合”。
+
+## 10. boolean、枚举和组件类型
+
+boolean prop 本身不是问题，问题是用多个 boolean 隐式表达互斥类型或复杂模式。
+
+通常可以接受的 boolean：
+
+- `disabled`
+- `checked`
+- `open`
+- `required`
+
+这些状态比较独立，语义也清楚。
+
+需要警惕的 boolean：
+
+- `isThread`
+- `isDMThread`
+- `isEditing`
+- `showFormatting`
+- `showAttachments`
+
+这些字段往往不只是“开或关”，而是在决定组件是哪一种模式、渲染哪套结构、走哪条行为路径。多个 boolean 放在一起时，组件会出现组合爆炸。例如 3 个 boolean 有 8 种组合，5 个 boolean 有 32 种组合，其中很多组合可能无效、互斥或根本没有被设计过。
+
+更好的做法通常是：
+
+```tsx
+<Composer mode="editing" />
+```
+
+或者直接拆成更明确的结构：
+
+```tsx
+<Composer>
+  <Composer.Input />
+  <Composer.Footer>
+    <Composer.Formatting />
+    <Composer.Submit />
+  </Composer.Footer>
+</Composer>
+```
+
+判断标准：
+
+- 如果状态互斥，优先考虑枚举。
+- 如果结构可组合，优先考虑复合组件。
+- 如果不同模式共享很少，优先拆分组件。
+- 如果一个 `mode` 开始承载太多不相关含义，也应该继续拆分。
+
+## 11. Context 和 useState 的职责
+
+`useState` 负责创建和更新状态，Context 负责把状态传给下面的组件。两者经常一起出现，但职责不同。
+
+在 Accordion 里：
+
+- `AccordionRoot` 用 `useState` 保存当前打开的 item。
+- `AccordionContext.Provider` 把 `openValue` 和 `setOpenValue` 传给子组件。
+- `AccordionItemContext.Provider` 告诉 `Header` 和 `Content` 当前 item 的 `value`。
+
+心智模型：
+
+- `AccordionRoot` 管“当前打开谁”。
+- `AccordionItem` 管“我是谁”。
+- `AccordionHeader` 管“点击后切换谁”。
+- `AccordionContent` 管“我是否应该显示”。
+
+示例：
+
+```tsx
+function AccordionRoot({
+  defaultValue,
+  children,
+}: {
+  defaultValue?: string
+  children: React.ReactNode
+}) {
+  const [openValue, setOpenValue] = useState(defaultValue ?? null)
+
+  return (
+    <AccordionContext.Provider value={{ openValue, setOpenValue }}>
+      {children}
+    </AccordionContext.Provider>
+  )
+}
+```
+
+Context 的合理边界：
+
+- 它是局部的。
+- 它只服务于一组强相关的复合组件。
+- 它减少了 prop drilling。
+- 它没有变成跨应用的隐式全局依赖。
+
+## 12. 解构方式取决于返回值形状
+
+数组解构用于数组或元组：
+
+```tsx
+const [value, setValue] = useState(defaultValue)
+```
+
+对象解构用于对象：
+
+```tsx
+const { value, setValue } = useTabsContext()
+```
+
+Context value 通常更适合对象，因为它表达的是一组有名字的共享数据，字段顺序不重要，也方便以后增加字段。
+
+如果 `useTabsContext()` 返回：
+
+```tsx
+{
+  value,
+  setValue,
+}
+```
+
+就应该写：
+
+```tsx
+const { value, setValue } = useTabsContext()
+```
+
+而不是：
+
+```tsx
+const [value, setValue] = useTabsContext()
+```
+
+## 13. React 组件更新来源
+
+常见会触发组件更新的来源：
+
+- 调用 `useState` 返回的 set 函数。
+- 调用 `useReducer` 返回的 `dispatch`。
+- 父组件重新渲染。
+- 组件消费的 Context value 变化。
+- 外部 store 或订阅数据变化。
+
+更准确地说，props 变化通常不是独立源头，而是父组件重新渲染后传给子组件的新输入。普通子组件默认会随父组件重新渲染；`React.memo` 这类优化才会比较 props 来决定是否跳过。
+
+在 Accordion 练习里，核心链路是：
+
+```txt
+setOpenValue(...)
+-> AccordionRoot 重新渲染
+-> AccordionContext.Provider value 更新
+-> Header 和 Content 通过 useContext 读到新值
+-> 对应子组件重新渲染
+```
+
+Context 更像传递通道。它能让消费组件感知 Provider 的新 value，但通常不是状态变化的源头。
+
+## 14. React.memo 和 React Compiler
+
+默认情况下，父组件重新渲染时，普通子组件也会重新渲染，即使传给子组件的 props 值没有改变。
+
+`React.memo` 的作用是在父组件重渲染时比较子组件的新旧 props；如果 props 没变，通常可以跳过子组件重新渲染。它是性能优化，不是语义保证。
+
+关于 React 19 需要区分：
+
+- 不能说“React 19 默认所有组件都是 memo”。
+- React 19 runtime 中，普通组件仍然默认随父组件重新渲染。
+- 如果项目启用了 React Compiler，Compiler 会自动应用类似 `React.memo` 的优化，减少手写 `memo`、`useMemo`、`useCallback` 的需要。

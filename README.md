@@ -8,6 +8,8 @@
 
 - `AGENTS.md`: Codex 在本仓库中工作时必须遵守的固定规则。
 - `.codex/skills/pupu-daily-notes/`: PupuDocs 随记工作流的仓库副本，便于版本管理和换机器同步。
+- `docs/knowledge-graph.md`: 主题、文件和关系的知识图谱入口。
+- `docs/AI/`: AI、Codex 和相关工作流主题文档。
 - `docs/temp/YYYY-M-D.md`: 每日随记讨论，同一天的多次探索都追加到同一个日期文件。
 - `notes/rules.md`: 长期可复用的原则、偏好和判断标准。
 - `notes/decisions.md`: 已确认的重要决策和方向变化。
