@@ -28,7 +28,17 @@ graph LR
   Compound["复合组件"]
   BooleanProps["boolean props"]
   LocalContext["局部 Context"]
+  ProviderDomain["Provider 功能域边界"]
+  ContextContract["Context 契约"]
   State["useState"]
+  StateSnapshot["state 快照"]
+  Closure["闭包"]
+  StaleClosure["旧闭包 / 旧值问题"]
+  Ref["useRef"]
+  HookChain["Hook 链"]
+  UseAPI["React 19 use()"]
+  Scheduling["state 更新调度"]
+  Batching["automatic batching"]
   RenderChain["组件更新链路"]
   Memo["React.memo"]
   Compiler["React Compiler"]
@@ -55,7 +65,19 @@ graph LR
   React --> Compound
   Compound --> BooleanProps
   Compound --> LocalContext
+  Compound --> ProviderDomain
+  ProviderDomain --> LocalContext
+  ProviderDomain --> ContextContract
+  ContextContract --> LocalContext
   LocalContext --> State
+  HookChain --> State
+  HookChain --> UseAPI
+  State --> Scheduling
+  Scheduling --> Batching
+  State --> StateSnapshot
+  StateSnapshot --> Closure
+  Closure --> StaleClosure
+  StaleClosure --> Ref
   State --> RenderChain
   RenderChain --> Memo
   RenderChain --> Compiler
@@ -77,6 +99,36 @@ graph LR
 - `docs/learning/react/compound-components.md`
   - 来源：`docs/temp/2026-5-14.md`
   - 主题：boolean props、枚举、复合组件、局部 Context、`useState`、组件更新链路、`React.memo` 和 React Compiler。
+
+### React / Provider 功能域边界
+
+- `docs/learning/react/provider-functional-domain.md`
+  - 来源：`docs/temp/2026-5-15.md`
+  - 主题：Provider 的抽象边界、功能实例、行为域、状态提升、局部 Context 和复合组件之间的关系。
+
+### React / state 快照与闭包
+
+- `docs/learning/react/state-snapshot-closures.md`
+  - 来源：`docs/temp/2026-5-15.md`
+  - 主题：React 函数组件中的 state 快照、闭包、旧值问题、effect 依赖、函数式更新和 `useRef` 读取最新值。
+
+### React / Context 契约与 Provider 实现
+
+- `docs/learning/react/context-contract-and-provider-implementation.md`
+  - 来源：`docs/temp/2026-5-15.md`
+  - 主题：Context 契约、`state/actions/meta`、Provider 实现隔离、同一套 UI 适配多种业务实现。
+
+### React / Hook 链与 use API
+
+- `docs/learning/react/hook-chain-and-use-api.md`
+  - 来源：`docs/temp/2026-5-15.md`
+  - 主题：普通 Hook 链、条件调用错位、React 19 `use(Context)` / `use(Promise)`、React Compiler 与 memo 关系。
+
+### React / state 更新调度与 batching
+
+- `docs/learning/react/state-update-scheduling-and-batching.md`
+  - 来源：`docs/temp/2026-5-15.md`
+  - 主题：`setState` 更新队列、同值跳过、eager bailout、React 18 automatic batching、调度与 Compiler 的边界。
 
 ## 更新记录
 
@@ -101,3 +153,28 @@ graph LR
   - 关系：说明 Context 是局部传递通道，`useState` 是状态来源。
 - `docs/learning/react/compound-components.md` -> React.memo / React Compiler
   - 关系：说明普通子组件、memo 优化和 Compiler 自动优化的边界。
+
+### 2026-05-15
+
+- `docs/temp/2026-5-15.md` -> `docs/learning/react/state-snapshot-closures.md`
+  - 关系：当天关于 Composer `submit` 闭包是否能拿到最新 `text` 的讨论已归档为 React state 快照与闭包专题文档。
+- `docs/temp/2026-5-15.md` -> `docs/learning/react/provider-functional-domain.md`
+  - 关系：当天关于 Provider 抽象的“度”、功能域边界和复合组件关系的讨论已归档为 React Provider 功能域边界专题文档。
+- `docs/learning/react/state-snapshot-closures.md` -> state 快照 / 闭包 / 旧值问题
+  - 关系：说明每次 render 产生新的 state 快照和闭包，以及调用旧闭包时读到旧值的原因。
+- `docs/learning/react/state-snapshot-closures.md` -> useEffect 依赖 / 函数式更新 / useRef
+  - 关系：整理解决旧值问题的主要策略和判断清单。
+- `docs/learning/react/provider-functional-domain.md` -> 复合组件 / 局部 Context
+  - 关系：说明复合组件是功能域的组件 API，Provider 是功能域的状态和行为边界。
+- `docs/temp/2026-5-15.md` -> `docs/learning/react/context-contract-and-provider-implementation.md`
+  - 关系：当天关于 `state-context-interface` 与 `state-decouple-implementation` 的讨论已归档为 Context 契约与 Provider 实现隔离专题文档。
+- `docs/temp/2026-5-15.md` -> `docs/learning/react/hook-chain-and-use-api.md`
+  - 关系：当天关于 React 19 `use()`、Hook 链和 React Compiler 的追问已归档为 Hook 链与 use API 专题文档。
+- `docs/temp/2026-5-15.md` -> `docs/learning/react/state-update-scheduling-and-batching.md`
+  - 关系：当天关于 `setState` 调度、同值更新跳过和 React 18 batching 的讨论已拆分为更新调度专题文档。
+- `docs/learning/react/context-contract-and-provider-implementation.md` -> Context 契约 / Provider 功能域边界
+  - 关系：说明 UI 消费稳定契约，Provider 提供具体状态来源、动作逻辑和副作用实现。
+- `docs/learning/react/hook-chain-and-use-api.md` -> Hook 链 / React 19 use()
+  - 关系：说明普通 Hook 依赖调用顺序，而 `use(Context)` / `use(Promise)` 读取资源对象，不依赖 Hook slot 顺序。
+- `docs/learning/react/state-update-scheduling-and-batching.md` -> state 更新调度 / automatic batching
+  - 关系：说明 `setState` 提交更新请求、React 处理更新队列、同值更新跳过以及 React 18 automatic batching 的范围变化。
